@@ -185,7 +185,45 @@ set community bgp-community [additive]
 ````
 Cuando configuras la comunidad cualquier comunidad que esté existente es sobreescrita, eso se soluciona con `additive`
 
+### Maximos Prefijos:
 
+Limita el número de rutas que un equipo de red puede recibir, normalmente configurado en routers de baja capacidad.
+
+````
+neighbor ip-address maximum-prefix prefix-count [warning-percentage] [restart time] [warning-only].
+
+router bgp 65100
+ neighbor 10.12.1.2 remote-as 65200
+!
+ address-family ipv4
+  neighbor 10.12.1.2 activate
+  neighbor 10.12.1.2 maximum-prefix 7
+
+Neighbor     V      AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+10.12.1.2    4     65200     0       0        1    0    0 00:01:13 Idle (PfxCt) --- Violación ejemplo
+````
+
+### Peer Groups:
+Facilitan la configuración de varios Peer BGP:
+
+````
+router bgp 100
+ no bgp default ipv4-unicast
+ neighbor AS100 peer-group
+ neighbor AS100 remote-as 100
+ neighbor AS100 update-source Loopback0
+ neighbor 192.168.2.2 peer-group AS100
+ neighbor 192.168.3.3 peer-group AS100
+ neighbor 192.168.4.4 peer-group AS100
+ !
+ address-family ipv4
+  neighbor AS100 next-hop-self
+  neighbor 192.168.2.2 activate
+  neighbor 192.168.3.3 activate
+  neighbor 192.168.4.4 activate
+````
+
+### IOS-XE Peer Templates
 
 ## Estructura de configuración:
 Sin AFI
